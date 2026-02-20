@@ -1,0 +1,5 @@
+org.apache.ignite.internal.disaster.system.message SystemDisasterRecoveryMessageGroup 
+org.apache.ignite.internal.disaster.system.message BecomeMetastorageLeaderMessage 
+org.apache.ignite.internal.disaster.system.message StartMetastorageRepairResponse 
+org.apache.ignite.internal.disaster.system.message ResetClusterMessage 
+org.apache.ignite.internal.disaster.system.message StartMetastorageRepairRequest 

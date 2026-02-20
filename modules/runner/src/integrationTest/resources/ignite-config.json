@@ -1,0 +1,12 @@
+{
+    "ignite": {
+        "network": {
+            "port": 3344,
+            "nodeFinder": {
+                "netClusterNodes": [
+                    "localhost:3344"
+                ]
+            }
+        }
+    }
+}

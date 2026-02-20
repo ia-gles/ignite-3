@@ -1,0 +1,2 @@
+org.apache.ignite.internal.sql.configuration.distributed.SqlClusterConfigurationModule
+org.apache.ignite.internal.sql.configuration.local.SqlNodeConfigurationModule

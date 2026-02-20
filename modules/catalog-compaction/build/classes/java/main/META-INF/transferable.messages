@@ -1,0 +1,5 @@
+org.apache.ignite.internal.catalog.compaction.message CatalogCompactionMessageGroup 
+org.apache.ignite.internal.catalog.compaction.message AvailablePartitionsMessage 
+org.apache.ignite.internal.catalog.compaction.message CatalogCompactionMinimumTimesRequest 
+org.apache.ignite.internal.catalog.compaction.message CatalogCompactionPrepareUpdateTxBeginTimeMessage 
+org.apache.ignite.internal.catalog.compaction.message CatalogCompactionMinimumTimesResponse 

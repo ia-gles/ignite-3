@@ -1,0 +1,14 @@
+[
+  {
+    "name" : "org.apache.ignite.internal.app.IgniteRunner",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "configPath" },
+      { "name" : "nodeName" },
+      { "name" : "workDir" }
+    ]
+  }
+]

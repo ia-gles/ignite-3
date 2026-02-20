@@ -1,0 +1,5 @@
+org.apache.ignite.internal.placementdriver.message PlacementDriverMessageGroup 
+org.apache.ignite.internal.placementdriver.message LeaseGrantedMessage 
+org.apache.ignite.internal.placementdriver.message LeaseGrantedMessageResponse 
+org.apache.ignite.internal.placementdriver.message StopLeaseProlongationMessageResponse 
+org.apache.ignite.internal.placementdriver.message StopLeaseProlongationMessage 

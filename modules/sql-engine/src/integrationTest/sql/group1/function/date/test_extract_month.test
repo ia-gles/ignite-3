@@ -1,0 +1,40 @@
+# name: test/sql/function/date/test_extract_month.test
+# description: Extract month function
+# group: [date]
+
+query II
+select date '1992-01-01' + interval '18' days, month(date '1992-01-01' + interval '18' days);
+----
+1992-01-19	1
+
+query II
+select date '1992-01-01' + interval '30' days, month(date '1992-01-01' + interval '30' days);
+----
+1992-01-31	1
+
+query II
+select date '1992-01-01' + interval '31' days, month(date '1992-01-01' + interval '31' days);
+----
+1992-02-01	2
+
+# Leap year
+query II
+select date '1992-01-01' + interval '59' days, month(date '1992-01-01' + interval '59' days);
+----
+1992-02-29	2
+
+query II
+select date '1992-01-01' + interval '365' days, month(date '1992-01-01' + interval '365' days);
+----
+1992-12-31	12
+
+# Non-leap year
+query II
+select date '1993-01-01' + interval '59' days, month(date '1993-01-01' + interval '59' days);
+----
+1993-03-01	3
+
+query II
+select date '1993-01-01' + interval '365' days, month(date '1993-01-01' + interval '365' days);
+----
+1994-01-01	1

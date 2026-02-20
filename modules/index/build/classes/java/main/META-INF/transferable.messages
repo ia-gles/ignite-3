@@ -1,0 +1,3 @@
+org.apache.ignite.internal.index.message IndexMessageGroup 
+org.apache.ignite.internal.index.message IsNodeFinishedRwTransactionsStartedBeforeResponse 
+org.apache.ignite.internal.index.message IsNodeFinishedRwTransactionsStartedBeforeRequest 

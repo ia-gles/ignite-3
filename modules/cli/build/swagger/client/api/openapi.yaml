@@ -1,0 +1,2774 @@
+openapi: 3.0.1
+info:
+  contact:
+    email: user@ignite.apache.org
+  license:
+    name: Apache 2.0
+    url: https://ignite.apache.org
+  title: Apache Ignite REST module
+  version: 3.1.0-custom
+servers:
+- url: http://localhost:10300
+security:
+- basicAuth: []
+paths:
+  /management/v1/cluster/init:
+    post:
+      description: Initialize a new cluster.
+      operationId: init
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitCommand"
+        required: true
+      responses:
+        "200":
+          description: Cluster initialized.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+      summary: Initialize cluster
+      tags:
+      - clusterManagement
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/cluster/state:
+    get:
+      description: Returns current cluster status.
+      operationId: clusterState
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterState"
+          description: Cluster status returned.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "Cluster status not found. Most likely, the cluster is not\
+            \ initialized."
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get cluster state
+      tags:
+      - clusterManagement
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/cluster/topology/logical:
+    get:
+      description: Gets information about logical cluster topology.
+      operationId: logical
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ClusterNode"
+                type: array
+          description: Logical topology returned.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "Logical topology not found. Most likely, the cluster is not\
+            \ initialized."
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error
+      summary: Get logical topology
+      tags:
+      - topology
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/cluster/topology/physical:
+    get:
+      description: Gets information about physical cluster topology.
+      operationId: physical
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ClusterNode"
+                type: array
+          description: Physical topology returned.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get physical topology
+      tags:
+      - topology
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/compute/jobs:
+    get:
+      description: Fetches the current states of all compute jobs.
+      operationId: jobStates
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/JobState"
+                type: array
+          description: Successfully retrieved job states.
+      summary: Retrieve all job states
+      tags:
+      - compute
+      x-accepts:
+      - application/json
+  /management/v1/compute/jobs/{jobId}:
+    delete:
+      description: Cancels a specific compute job identified by jobId.
+      operationId: cancelJob
+      parameters:
+      - description: The unique identifier of the compute job.
+        explode: false
+        in: path
+        name: jobId
+        required: true
+        schema:
+          description: The unique identifier of the compute job.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: Successfully cancelled the job.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Compute job not found.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Compute job is in an illegal state.
+      summary: Cancel job
+      tags:
+      - compute
+      x-accepts:
+      - application/json
+    get:
+      description: Fetches the current state of a specific compute job identified
+        by jobId.
+      operationId: jobState
+      parameters:
+      - description: The unique identifier of the compute job.
+        explode: false
+        in: path
+        name: jobId
+        required: true
+        schema:
+          description: The unique identifier of the compute job.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobState"
+          description: Successfully retrieved the job state.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Compute job not found.
+      summary: Retrieve job state
+      tags:
+      - compute
+      x-accepts:
+      - application/json
+  /management/v1/compute/jobs/{jobId}/priority:
+    put:
+      description: Updates the priority of a specific compute job identified by jobId.
+      operationId: updatePriority
+      parameters:
+      - description: The unique identifier of the compute job.
+        explode: false
+        in: path
+        name: jobId
+        required: true
+        schema:
+          description: The unique identifier of the compute job.
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateJobPriorityBody"
+        description: The new priority data for the job.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: Successfully updated job priority.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Compute job not found.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Compute job is in an illegal state.
+      summary: Update job priority
+      tags:
+      - compute
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /management/v1/configuration/cluster:
+    get:
+      description: Gets the current configuration of the cluster. The configuration
+        is returned in HOCON format.
+      operationId: getClusterConfiguration
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Received cluster configuration.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "Configuration not found. Most likely, the cluster is not initialized."
+      summary: Get cluster configuration
+      tags:
+      - clusterConfiguration
+      x-accepts:
+      - application/problem+json
+      - text/plain
+    patch:
+      description: Updates cluster configuration. New configuration should be provided
+        in HOCON format.
+      operationId: updateClusterConfiguration
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The cluster configuration to update.
+        required: true
+      responses:
+        "200":
+          description: Configuration updated.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "Configuration not found. Most likely, the cluster is not initialized."
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Configuration parse error.
+      summary: Update cluster configuration
+      tags:
+      - clusterConfiguration
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/configuration/cluster/{path}:
+    get:
+      description: Gets the configuration on the specific path. Configuration is in
+        HOCON format
+      operationId: getClusterConfigurationByPath
+      parameters:
+      - description: "Configuration tree address. For example: `element.subelement`."
+        explode: false
+        in: path
+        name: path
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Configuration of the cluster on the specified path.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "Configuration not found. Most likely, the cluster is not initialized."
+      summary: Get configuration represented by path
+      tags:
+      - clusterConfiguration
+      x-accepts:
+      - application/problem+json
+      - text/plain
+  /management/v1/configuration/node:
+    get:
+      description: Gets node configuration in HOCON format.
+      operationId: getNodeConfiguration
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Full node configuration.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+      summary: Get node configuration
+      tags:
+      - nodeConfiguration
+      x-accepts:
+      - application/problem+json
+      - text/plain
+    patch:
+      description: Updates node configuration. New configuration should be provided
+        in HOCON format.
+      operationId: updateNodeConfiguration
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The node configuration to update.
+        required: true
+      responses:
+        "200":
+          description: Configuration successfully updated.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+        "405":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Configuration is read-only.
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Configuration parse/apply error.
+      summary: Update node configuration
+      tags:
+      - nodeConfiguration
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/configuration/node/{path}:
+    get:
+      description: "Gets a configuration of a specific node, in HOCON format."
+      operationId: getNodeConfigurationByPath
+      parameters:
+      - description: "Configuration tree address. For example: `element.subelement`."
+        explode: false
+        in: path
+        name: path
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Returned node configuration.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Incorrect configuration.
+      summary: Get configuration represented by path
+      tags:
+      - nodeConfiguration
+      x-accepts:
+      - application/problem+json
+      - text/plain
+  /management/v1/deployment/cluster/units:
+    get:
+      description: Cluster unit statuses.
+      operationId: listClusterStatuses
+      parameters:
+      - explode: true
+        in: query
+        name: statuses
+        required: false
+        schema:
+          description: Deployment status filter.
+          items:
+            $ref: "#/components/schemas/DeploymentStatus"
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UnitStatus"
+                type: array
+          description: All statuses returned successfully.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get cluster unit statuses
+      tags:
+      - deployment
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/deployment/cluster/units/{unitId}:
+    get:
+      description: Cluster unit statuses by unit.
+      operationId: listClusterStatusesByUnit
+      parameters:
+      - explode: false
+        in: path
+        name: unitId
+        required: true
+        schema:
+          description: The ID of the deployment unit.
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: version
+        required: false
+        schema:
+          description: Unit version filter.
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: statuses
+        required: false
+        schema:
+          description: Deployment status filter.
+          items:
+            $ref: "#/components/schemas/DeploymentStatus"
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UnitStatus"
+                type: array
+          description: All statuses returned successfully.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get specific cluster unit statuses
+      tags:
+      - deployment
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/deployment/node/units:
+    get:
+      description: Returns a list of unit statuses per node.
+      operationId: listNodeStatuses
+      parameters:
+      - explode: true
+        in: query
+        name: statuses
+        required: false
+        schema:
+          description: Deployment status filter.
+          items:
+            $ref: "#/components/schemas/DeploymentStatus"
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UnitStatus"
+                type: array
+          description: All statuses were returned successfully.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get node unit statuses
+      tags:
+      - deployment
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/deployment/node/units/{unitId}:
+    get:
+      description: Returns a list of node unit statuses by unit.
+      operationId: listNodeStatusesByUnit
+      parameters:
+      - explode: false
+        in: path
+        name: unitId
+        required: true
+        schema:
+          description: The ID of the deployment unit.
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: version
+        required: false
+        schema:
+          description: Unit version filter.
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: statuses
+        required: false
+        schema:
+          description: Deployment status filter.
+          items:
+            $ref: "#/components/schemas/DeploymentStatus"
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UnitStatus"
+                type: array
+          description: All statuses returned successfully.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get specific node unit statuses
+      tags:
+      - deployment
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/deployment/units/zip/{unitId}/{unitVersion}:
+    post:
+      description: Deploys provided unit in zip file to the cluster with folders structure.
+      operationId: deployZipUnit
+      parameters:
+      - explode: false
+        in: path
+        name: unitId
+        required: true
+        schema:
+          description: The ID of the deployment unit.
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: unitVersion
+        required: true
+        schema:
+          description: The version of the deployment unit.
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: deployMode
+        required: false
+        schema:
+          allOf:
+          - $ref: "#/components/schemas/deployMode"
+          - description: ALL or MAJORITY.
+          nullable: true
+        style: form
+      - explode: true
+        in: query
+        name: initialNodes
+        required: false
+        schema:
+          description: List of node identifiers to deploy to.
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding: {}
+            schema:
+              $ref: "#/components/schemas/deployZipUnit_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: boolean
+          description: Unit deployed successfully.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unit with same identifier and version is already deployed.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Deployment unit with unzip supports only single zip file.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Deploy unit with folders structure in zip.
+      tags:
+      - deployment
+      x-content-type: multipart/form-data
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/deployment/units/{unitId}/{unitVersion}:
+    delete:
+      description: Undeploys the unit with provided unitId and unitVersion.
+      operationId: undeployUnit
+      parameters:
+      - explode: false
+        in: path
+        name: unitId
+        required: true
+        schema:
+          description: The ID of the deployment unit.
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: unitVersion
+        required: true
+        schema:
+          description: The version of the deployment unit.
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: boolean
+          description: Unit undeployed successfully.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unit with provided identifier and version does not exist.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Undeploy unit
+      tags:
+      - deployment
+      x-accepts:
+      - application/json
+      - application/problem+json
+    post:
+      description: Deploys provided unit to the cluster.
+      operationId: deployUnit
+      parameters:
+      - explode: false
+        in: path
+        name: unitId
+        required: true
+        schema:
+          description: The ID of the deployment unit.
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: unitVersion
+        required: true
+        schema:
+          description: The version of the deployment unit.
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: deployMode
+        required: false
+        schema:
+          allOf:
+          - $ref: "#/components/schemas/deployMode"
+          - description: ALL or MAJORITY.
+          nullable: true
+        style: form
+      - explode: true
+        in: query
+        name: initialNodes
+        required: false
+        schema:
+          description: List of node identifiers to deploy to.
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding: {}
+            schema:
+              $ref: "#/components/schemas/deployUnit_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: boolean
+          description: Unit deployed successfully.
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unit with same identifier and version is already deployed.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Deploy unit
+      tags:
+      - deployment
+      x-content-type: multipart/form-data
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/metric/cluster/disable:
+    post:
+      description: Disables the specified metric source.
+      operationId: disableClusterMetric
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        required: true
+      responses:
+        "200":
+          description: Metric source disabled.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Metric source not found.
+      summary: Disable metric source
+      tags:
+      - clusterMetric
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/metric/cluster/enable:
+    post:
+      description: Enables the specified metric source.
+      operationId: enableClusterMetric
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        required: true
+      responses:
+        "200":
+          description: Metric source enabled.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Metric source not found.
+      summary: Enable metric source
+      tags:
+      - clusterMetric
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/metric/cluster/source:
+    get:
+      description: Gets a list of all available metric sources.
+      operationId: listClusterMetricSources
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/NodeMetricSources"
+                type: array
+          description: Returned a list of metric sources.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: List metric sources
+      tags:
+      - clusterMetric
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/metric/node/disable:
+    post:
+      description: Disables the specified metric source.
+      operationId: disableNodeMetric
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        required: true
+      responses:
+        "200":
+          description: Metric source disabled.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Metric source not found.
+      summary: Disable metric source
+      tags:
+      - nodeMetric
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/metric/node/enable:
+    post:
+      description: Enables the specified metric source.
+      operationId: enableNodeMetric
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        required: true
+      responses:
+        "200":
+          description: Metric source enabled.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Metric source not found.
+      summary: Enable metric source
+      tags:
+      - nodeMetric
+      x-content-type: text/plain
+      x-accepts:
+      - application/problem+json
+  /management/v1/metric/node/set:
+    get:
+      description: Gets a list of all enabled metric sets.
+      operationId: listNodeMetricSets
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/MetricSet"
+                type: array
+          description: Returned a list of metric sets.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error
+      summary: List metric sets
+      tags:
+      - nodeMetric
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/metric/node/source:
+    get:
+      description: Gets a list of all available metric sources.
+      operationId: listNodeMetricSources
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/MetricSource"
+                type: array
+          description: Returned a list of metric sources.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: List metric sources
+      tags:
+      - nodeMetric
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/node/info:
+    get:
+      description: Gets information about the node.
+      operationId: nodeInfo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodeInfo"
+          description: Node info.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get node information
+      tags:
+      - nodeManagement
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/node/state:
+    get:
+      description: Gets node state.
+      operationId: nodeState
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodeState"
+          description: Node state.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+      summary: Get node state
+      tags:
+      - nodeManagement
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/node/version:
+    get:
+      description: Gets the version of Apache Ignite the node uses.
+      operationId: nodeVersion
+      responses:
+        "200":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/NodeVersion"
+          description: Node version.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error
+      summary: Get application version on node
+      tags:
+      - nodeManagement
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/cluster/migrate:
+    post:
+      description: Migrates nodes from old cluster to new (repaired) cluster.
+      operationId: migrate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MigrateRequest"
+        required: true
+      responses:
+        "200":
+          description: Migration initiated.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      - system
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/cluster/reset:
+    post:
+      description: Initiates cluster reset to repair CMG/Metastorage group/both.
+      operationId: resetCluster
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetClusterRequest"
+        required: true
+      responses:
+        "200":
+          description: Cluster reset initiated.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      - system
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/partitions/reset:
+    post:
+      description: "Updates assignments of partitions in a forced manner, allowing\
+        \ for the recovery of raft groups with lost majorities."
+      operationId: resetPartitions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Partition states reset.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/partitions/restart:
+    post:
+      description: Restarts replica service and raft group of passed partitions.
+      operationId: restartPartitions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestartPartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Partitions restarted.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/partitions/restartWithCleanup:
+    post:
+      description: Restarts replica service and raft group of passed partitions with
+        cleaning up of the storage.
+      operationId: restartPartitionsWithCleanup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestartPartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Partitions restarted.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/state/global:
+    get:
+      description: Returns global partition states.
+      operationId: getGlobalPartitionStates
+      parameters:
+      - explode: true
+        in: query
+        name: zoneNames
+        required: false
+        schema:
+          description: "Names specifying zones to get partition states from. Case-sensitive,\
+            \ all zones if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: partitionIds
+        required: false
+        schema:
+          description: IDs of partitions to get states of. All partitions if empty.
+          items:
+            format: int32
+            type: integer
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalPartitionStatesResponse"
+          description: Partition states returned.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/recovery/state/local:
+    get:
+      description: Returns local partition states.
+      operationId: getLocalPartitionStates
+      parameters:
+      - explode: true
+        in: query
+        name: zoneNames
+        required: false
+        schema:
+          description: "Names specifying zones to get partition states from. Case-sensitive,\
+            \ all zones if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: nodeNames
+        required: false
+        schema:
+          description: "Names specifying nodes to get partition states from. Case-sensitive,\
+            \ all nodes if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: partitionIds
+        required: false
+        schema:
+          description: IDs of partitions to get states. All partitions if empty.
+          items:
+            format: int32
+            type: integer
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalPartitionStatesResponse"
+          description: Partition states returned.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/recovery/zone/partitions/reset:
+    post:
+      description: "Updates assignments of zone's partitions in a forced manner, allowing\
+        \ for the recovery of raft groups with lost majorities."
+      operationId: resetZonePartitions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetZonePartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Partition states reset.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/zone/partitions/restart:
+    post:
+      description: Restarts replica service and raft group of passed zone partitions.
+      operationId: restartZonePartitions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestartZonePartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Zone partitions restarted.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/zone/partitions/restartWithCleanup:
+    post:
+      description: Restarts replica service and raft group of passed zone partitions
+        with cleaning up of the storage.
+      operationId: restartZonePartitionsWithCleanup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestartZonePartitionsRequest"
+        required: true
+      responses:
+        "200":
+          description: Zone partitions restarted.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-content-type: application/json
+      x-accepts:
+      - application/problem+json
+  /management/v1/recovery/zone/state/global:
+    get:
+      description: Returns global zone partition states.
+      operationId: getZoneGlobalPartitionStates
+      parameters:
+      - explode: true
+        in: query
+        name: zoneNames
+        required: false
+        schema:
+          description: "Names specifying zones to get partition states from. Case-sensitive,\
+            \ all zones if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: partitionIds
+        required: false
+        schema:
+          description: IDs of partitions to get states of. All partitions if empty.
+          items:
+            format: int32
+            type: integer
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GlobalZonePartitionStatesResponse"
+          description: Zone partition states returned.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/recovery/zone/state/local:
+    get:
+      description: Returns local zone partition states.
+      operationId: getZoneLocalPartitionStates
+      parameters:
+      - explode: true
+        in: query
+        name: zoneNames
+        required: false
+        schema:
+          description: "Names specifying zones to get partition states from. Case-sensitive,\
+            \ all zones if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: nodeNames
+        required: false
+        schema:
+          description: "Names specifying nodes to get partition states from. Case-sensitive,\
+            \ all nodes if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - explode: true
+        in: query
+        name: partitionIds
+        required: false
+        schema:
+          description: IDs of partitions to get states. All partitions if empty.
+          items:
+            format: int32
+            type: integer
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalZonePartitionStatesResponse"
+          description: Zone partition states returned.
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal error.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad request.
+      tags:
+      - recovery
+      x-accepts:
+      - application/json
+      - application/problem+json
+  /management/v1/sql/plan/clear-cache:
+    get:
+      description: Invalidates SQL planner cache records on node that related to provided
+        table names.
+      operationId: clearCache
+      parameters:
+      - explode: true
+        in: query
+        name: tableNames
+        required: false
+        schema:
+          description: "SQL query plans, which are related to given tables, will be\
+            \ evicted from cache. Case-sensitive, cache will be reset if empty."
+          items:
+            type: string
+          nullable: true
+          type: array
+        style: form
+      responses:
+        "200":
+          description: Successfully cleared SQL query plan cache.
+      summary: Invalidates SQL planner cache.
+      tags:
+      - sql
+      x-accepts:
+      - application/json
+  /management/v1/sql/queries:
+    get:
+      description: Fetches all running sql queries.
+      operationId: queries
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/SqlQuery"
+                type: array
+          description: Successfully retrieved all running sql queries.
+      summary: Retrieve all running sql queries.
+      tags:
+      - sql
+      x-accepts:
+      - application/json
+  /management/v1/sql/queries/{queryId}:
+    delete:
+      description: Kills a specific sql query identified by query id.
+      operationId: killQuery
+      parameters:
+      - description: The unique identifier of the sql query.
+        explode: false
+        in: path
+        name: queryId
+        required: true
+        schema:
+          description: The unique identifier of the sql query.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: Successfully killed the sql query.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Query not found.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Query is in an illegal state.
+      summary: Kill sql query.
+      tags:
+      - sql
+      x-accepts:
+      - application/json
+    get:
+      description: Fetches the current state of a specific sql query.
+      operationId: query
+      parameters:
+      - description: The unique identifier of the sql query.
+        explode: false
+        in: path
+        name: queryId
+        required: true
+        schema:
+          description: The unique identifier of the sql query.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SqlQuery"
+          description: Successfully retrieved the sql query.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Query not found.
+      summary: Retrieve sql query.
+      tags:
+      - sql
+      x-accepts:
+      - application/json
+  /management/v1/transactions:
+    get:
+      description: Fetches all in progress transactions.
+      operationId: transactions
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Transaction"
+                type: array
+          description: Successfully retrieved in progress transactions.
+      summary: Retrieve all in progress transactions
+      tags:
+      - transactions
+      x-accepts:
+      - application/json
+  /management/v1/transactions/{transactionId}:
+    delete:
+      description: Kills a specific transaction identified by transactionId.
+      operationId: killTransaction
+      parameters:
+      - description: The unique identifier of the transaction.
+        explode: false
+        in: path
+        name: transactionId
+        required: true
+        schema:
+          description: The unique identifier of the transaction.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json: {}
+          description: Successfully killed the transaction.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Transaction not found.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Transaction is in an illegal state.
+      summary: Kill transaction.
+      tags:
+      - transactions
+      x-accepts:
+      - application/json
+    get:
+      description: Fetches the current state of a specific transaction identified
+        by transactionId.
+      operationId: transaction
+      parameters:
+      - description: The unique identifier of the transaction.
+        explode: false
+        in: path
+        name: transactionId
+        required: true
+        schema:
+          description: The unique identifier of the transaction.
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+          description: Successfully retrieved the transaction state.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Transaction not found.
+      summary: Retrieve transaction state
+      tags:
+      - transactions
+      x-accepts:
+      - application/json
+components:
+  schemas:
+    ClusterNode:
+      description: Information about the cluster node.
+      example:
+        metadata:
+          restHost: restHost
+          httpPort: 6
+          httpsPort: 1
+        address:
+          port: 0
+          host: host
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        id:
+          description: Node ID.
+          format: uuid
+          type: string
+        name:
+          description: Unique cluster name.
+          type: string
+        address:
+          $ref: "#/components/schemas/ClusterNode_address"
+        metadata:
+          $ref: "#/components/schemas/ClusterNode_metadata"
+      type: object
+    ClusterState:
+      description: Information about current cluster state.
+      example:
+        clusterTag:
+          clusterName: clusterName
+          clusterId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        msNodes:
+        - msNodes
+        - msNodes
+        cmgNodes:
+        - cmgNodes
+        - cmgNodes
+        igniteVersion: igniteVersion
+        formerClusterIds:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        cmgNodes:
+          description: List of cluster management group nodes. These nodes are responsible
+            for maintaining RAFT cluster topology.
+          items:
+            type: string
+          type: array
+        msNodes:
+          description: List of metastorage nodes. These nodes are responsible for
+            storing RAFT cluster metadata.
+          items:
+            type: string
+          type: array
+        igniteVersion:
+          description: Version of Apache Ignite that the cluster was created on.
+          type: string
+        clusterTag:
+          $ref: "#/components/schemas/ClusterState_clusterTag"
+        formerClusterIds:
+          description: IDs the cluster had before.
+          items:
+            format: uuid
+            type: string
+          nullable: true
+          type: array
+      type: object
+    ClusterTag:
+      description: Unique tag that identifies the cluster.
+      properties:
+        clusterId:
+          description: Unique cluster UUID. Generated automatically.
+          format: uuid
+          type: string
+        clusterName:
+          description: Unique cluster name.
+          type: string
+      type: object
+    DeploymentStatus:
+      description: Status of deployment process.
+      enum:
+      - UPLOADING
+      - DEPLOYED
+      - OBSOLETE
+      - REMOVING
+      type: string
+    GlobalPartitionStateResponse:
+      description: Information about global partition state.
+      example:
+        partitionId: 0
+        tableId: 6
+        zoneName: zoneName
+        state: state
+        schemaName: schemaName
+        tableName: tableName
+      properties:
+        partitionId:
+          format: int32
+          type: integer
+        zoneName:
+          type: string
+        tableId:
+          format: int32
+          type: integer
+        schemaName:
+          type: string
+        tableName:
+          type: string
+        state:
+          type: string
+      required:
+      - partitionId
+      - schemaName
+      - state
+      - tableId
+      - tableName
+      - zoneName
+      type: object
+    GlobalPartitionStatesResponse:
+      description: Information about global partition states.
+      example:
+        states:
+        - partitionId: 0
+          tableId: 6
+          zoneName: zoneName
+          state: state
+          schemaName: schemaName
+          tableName: tableName
+        - partitionId: 0
+          tableId: 6
+          zoneName: zoneName
+          state: state
+          schemaName: schemaName
+          tableName: tableName
+      properties:
+        states:
+          items:
+            $ref: "#/components/schemas/GlobalPartitionStateResponse"
+          type: array
+      type: object
+    GlobalZonePartitionStateResponse:
+      description: Information about global zone partition state.
+      example:
+        partitionId: 0
+        zoneName: zoneName
+        state: state
+      properties:
+        partitionId:
+          format: int32
+          type: integer
+        zoneName:
+          type: string
+        state:
+          type: string
+      required:
+      - partitionId
+      - state
+      - zoneName
+      type: object
+    GlobalZonePartitionStatesResponse:
+      description: Information about global zone partition states.
+      example:
+        states:
+        - partitionId: 0
+          zoneName: zoneName
+          state: state
+        - partitionId: 0
+          zoneName: zoneName
+          state: state
+      properties:
+        states:
+          items:
+            $ref: "#/components/schemas/GlobalZonePartitionStateResponse"
+          type: array
+      type: object
+    InitCommand:
+      description: Cluster initialization configuration.
+      example:
+        metaStorageNodes:
+        - metaStorageNodes
+        - metaStorageNodes
+        clusterName: clusterName
+        cmgNodes:
+        - cmgNodes
+        - cmgNodes
+        clusterConfiguration: clusterConfiguration
+      properties:
+        metaStorageNodes:
+          description: A list of RAFT metastorage nodes.
+          items:
+            type: string
+          type: array
+        cmgNodes:
+          description: A list of RAFT cluster management nodes.
+          items:
+            type: string
+          type: array
+        clusterName:
+          description: The name of the cluster.
+          type: string
+        clusterConfiguration:
+          description: Cluster configuration in HOCON format.
+          type: string
+      type: object
+    InvalidParam:
+      description: Information about invalid request parameter.
+      example:
+        reason: reason
+        name: name
+      properties:
+        name:
+          description: Parameter name.
+          type: string
+        reason:
+          description: The issue with the parameter.
+          type: string
+      type: object
+    JobState:
+      description: Rest representation of org.apache.ignite.compute.JobState.
+      example:
+        finishTime: 2000-01-23T04:56:07.000+00:00
+        createTime: 2000-01-23T04:56:07.000+00:00
+        startTime: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        status: ""
+      properties:
+        id:
+          description: Job ID.
+          format: uuid
+          type: string
+        status:
+          allOf:
+          - $ref: "#/components/schemas/JobStatus"
+          - {}
+          description: Job status.
+        createTime:
+          description: Job create time.
+          format: date-time
+          type: string
+        startTime:
+          description: Job start time.
+          format: date-time
+          nullable: true
+          type: string
+        finishTime:
+          description: Job finish time.
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - createTime
+      - id
+      - status
+      type: object
+    JobStatus:
+      description: Job status.
+      enum:
+      - QUEUED
+      - EXECUTING
+      - FAILED
+      - COMPLETED
+      - CANCELING
+      - CANCELED
+      type: string
+    LocalPartitionStateResponse:
+      description: Information about local partition state.
+      example:
+        nodeName: nodeName
+        partitionId: 0
+        tableId: 6
+        zoneName: zoneName
+        state: state
+        schemaName: schemaName
+        estimatedRows: 1
+        tableName: tableName
+      properties:
+        partitionId:
+          format: int32
+          type: integer
+        zoneName:
+          type: string
+        tableId:
+          format: int32
+          type: integer
+        schemaName:
+          type: string
+        tableName:
+          type: string
+        nodeName:
+          type: string
+        state:
+          type: string
+        estimatedRows:
+          format: int64
+          type: integer
+      required:
+      - estimatedRows
+      - nodeName
+      - partitionId
+      - schemaName
+      - state
+      - tableId
+      - tableName
+      - zoneName
+      type: object
+    LocalPartitionStatesResponse:
+      description: Information about local partition states.
+      example:
+        states:
+        - nodeName: nodeName
+          partitionId: 0
+          tableId: 6
+          zoneName: zoneName
+          state: state
+          schemaName: schemaName
+          estimatedRows: 1
+          tableName: tableName
+        - nodeName: nodeName
+          partitionId: 0
+          tableId: 6
+          zoneName: zoneName
+          state: state
+          schemaName: schemaName
+          estimatedRows: 1
+          tableName: tableName
+      properties:
+        states:
+          items:
+            $ref: "#/components/schemas/LocalPartitionStateResponse"
+          type: array
+      type: object
+    LocalZonePartitionStateResponse:
+      description: Information about local zone partition state.
+      example:
+        nodeName: nodeName
+        partitionId: 0
+        zoneName: zoneName
+        state: state
+        estimatedRows: 6
+      properties:
+        partitionId:
+          format: int32
+          type: integer
+        zoneName:
+          type: string
+        nodeName:
+          type: string
+        state:
+          type: string
+        estimatedRows:
+          format: int64
+          type: integer
+      required:
+      - estimatedRows
+      - nodeName
+      - partitionId
+      - state
+      - zoneName
+      type: object
+    LocalZonePartitionStatesResponse:
+      description: Information about local zone partition states.
+      example:
+        states:
+        - nodeName: nodeName
+          partitionId: 0
+          zoneName: zoneName
+          state: state
+          estimatedRows: 6
+        - nodeName: nodeName
+          partitionId: 0
+          zoneName: zoneName
+          state: state
+          estimatedRows: 6
+      properties:
+        states:
+          items:
+            $ref: "#/components/schemas/LocalZonePartitionStateResponse"
+          type: array
+      type: object
+    Metric:
+      description: Metric representation.
+      example:
+        name: name
+        desc: desc
+      properties:
+        name:
+          description: Metric name.
+          type: string
+        desc:
+          description: Metric description.
+          nullable: true
+          type: string
+      type: object
+    MetricSet:
+      description: Metrics set representation.
+      example:
+        name: name
+        metrics:
+        - name: name
+          desc: desc
+        - name: name
+          desc: desc
+      properties:
+        name:
+          description: Metric set name.
+          type: string
+        metrics:
+          description: Metrics.
+          items:
+            $ref: "#/components/schemas/Metric"
+          type: array
+      required:
+      - metrics
+      - name
+      type: object
+    MetricSource:
+      description: A list of metric sources provided by modules.
+      example:
+        name: name
+        enabled: true
+      properties:
+        name:
+          description: Metric source name.
+          type: string
+        enabled:
+          description: "If True, the metric is tracked. Otherwise, the metric is not\
+            \ tracked."
+          type: boolean
+      required:
+      - enabled
+      - name
+      type: object
+    MigrateRequest:
+      description: Migrate nodes to new cluster.
+      example:
+        metaStorageNodes:
+        - metaStorageNodes
+        - metaStorageNodes
+        clusterName: clusterName
+        cmgNodes:
+        - cmgNodes
+        - cmgNodes
+        clusterId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        version: version
+        formerClusterIds:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        cmgNodes:
+          description: Names of the CMG node names.
+          items:
+            type: string
+          type: array
+        metaStorageNodes:
+          description: Names of the Metastorage node names.
+          items:
+            type: string
+          type: array
+        version:
+          description: Ignite version.
+          type: string
+        clusterId:
+          description: ID of the cluster.
+          format: uuid
+          type: string
+        clusterName:
+          description: Name of the cluster.
+          type: string
+        formerClusterIds:
+          description: "IDs the cluster had before. If CMG/Metastorage group were\
+            \ never repaired, this is null."
+          items:
+            format: uuid
+            type: string
+          nullable: true
+          type: array
+      type: object
+    NetworkAddress:
+      description: Node network address information.
+      properties:
+        host:
+          description: Name of the host node runs on.
+          type: string
+        port:
+          description: Port the node runs on.
+          format: int32
+          type: integer
+      type: object
+    NodeInfo:
+      description: Node info.
+      example:
+        jdbcPort: 0
+        name: name
+      properties:
+        name:
+          description: Unique node name.
+          type: string
+        jdbcPort:
+          description: Node JDBC port.
+          format: int32
+          type: integer
+      required:
+      - jdbcPort
+      - name
+      type: object
+    NodeMetadata:
+      description: Node metadata information.
+      properties:
+        restHost:
+          description: The host exposed to REST API.
+          type: string
+        httpPort:
+          description: The HTTP port exposed to REST API.
+          format: int32
+          type: integer
+        httpsPort:
+          description: The HTTPS port exposed to REST API.
+          format: int32
+          type: integer
+      type: object
+    NodeMetricSources:
+      description: A list of metric sources for a node.
+      example:
+        node: node
+        sources:
+        - name: name
+          enabled: true
+        - name: name
+          enabled: true
+      properties:
+        node:
+          description: Consistent id of the node.
+          type: string
+        sources:
+          description: Metric sources.
+          items:
+            $ref: "#/components/schemas/MetricSource"
+          type: array
+      required:
+      - node
+      - sources
+      type: object
+    NodeState:
+      description: Node state.
+      example:
+        name: name
+        state: ""
+      properties:
+        name:
+          description: Unique node name.
+          type: string
+        state:
+          allOf:
+          - $ref: "#/components/schemas/State"
+          - description: Node state.
+      required:
+      - name
+      - state
+      type: object
+    NodeVersion:
+      description: Node version.
+      properties:
+        version:
+          description: Node version.
+          type: string
+        product:
+          description: Node product.
+          type: string
+      required:
+      - product
+      - version
+      type: object
+    Problem:
+      description: Extended description of the problem with the request.
+      example:
+        traceId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        node: node
+        code: code
+        invalidParams:
+        - reason: reason
+          name: name
+        - reason: reason
+          name: name
+        detail: detail
+        title: title
+        type: type
+        status: 0
+      properties:
+        title:
+          description: Short summary of the issue.
+          type: string
+        status:
+          description: Returned HTTP status code.
+          format: int32
+          type: integer
+        code:
+          description: Ignite 3 error code.
+          type: string
+        type:
+          description: URI to documentation regarding the issue.
+          type: string
+        detail:
+          description: Extended explanation of the issue.
+          type: string
+        node:
+          description: Name of the node the issue happened on.
+          type: string
+        traceId:
+          description: Unique issue identifier. This identifier can be used to find
+            logs related to the issue.
+          format: uuid
+          type: string
+        invalidParams:
+          description: A list of parameters that did not pass validation and the reason
+            for it.
+          items:
+            $ref: "#/components/schemas/InvalidParam"
+          type: array
+      type: object
+    ResetClusterRequest:
+      description: Reset cluster.
+      example:
+        metastorageReplicationFactor: 0
+        cmgNodeNames:
+        - cmgNodeNames
+        - cmgNodeNames
+      properties:
+        cmgNodeNames:
+          description: "Names of the proposed CMG nodes. Optional if the MG group\
+            \ is being repaired. If not specified, the current CMG nodes are used."
+          items:
+            type: string
+          nullable: true
+          type: array
+        metastorageReplicationFactor:
+          description: Number of nodes in the voting member set of the Metastorage
+            RAFT group.
+          format: int32
+          nullable: true
+          type: integer
+      type: object
+    ResetPartitionsRequest:
+      description: Reset partitions configuration.
+      example:
+        zoneName: zoneName
+        partitionIds:
+        - 0
+        - 0
+        tableName: tableName
+      properties:
+        zoneName:
+          description: "Name of the zone to reset partitions of. Without quotes, case-sensitive."
+          type: string
+        partitionIds:
+          description: IDs of partitions to reset. All if empty.
+          items:
+            format: int32
+            type: integer
+          type: array
+        tableName:
+          description: "Fully-qualified name of the table to reset partitions of.\
+            \ Without quotes, case-sensitive."
+          type: string
+      type: object
+    ResetZonePartitionsRequest:
+      description: Reset zone partitions configuration.
+      example:
+        zoneName: zoneName
+        partitionIds:
+        - 0
+        - 0
+      properties:
+        zoneName:
+          description: "Name of the zone to reset partitions of. Without quotes, case-sensitive."
+          type: string
+        partitionIds:
+          description: IDs of partitions to reset. All if empty.
+          items:
+            format: int32
+            type: integer
+          type: array
+      type: object
+    RestartPartitionsRequest:
+      description: restart partitions configuration.
+      example:
+        zoneName: zoneName
+        nodeNames:
+        - nodeNames
+        - nodeNames
+        partitionIds:
+        - 0
+        - 0
+        tableName: tableName
+      properties:
+        nodeNames:
+          description: "Names specifying nodes to restart partitions. Case-sensitive.\
+            \ If empty/omitted, partitions on all nodes are restarted."
+          items:
+            type: string
+          type: array
+        zoneName:
+          description: "Name of the zone to restart partitions of. Without quotes,\
+            \ case-sensitive."
+          type: string
+        partitionIds:
+          description: "IDs of partitions to restart. If empty/omitted, all partitions\
+            \ will be restarted."
+          items:
+            format: int32
+            type: integer
+          type: array
+        tableName:
+          description: Fully-qualified name of the table to restart partitions of.
+          type: string
+      type: object
+    RestartZonePartitionsRequest:
+      description: restart partitions configuration.
+      example:
+        zoneName: zoneName
+        nodeNames:
+        - nodeNames
+        - nodeNames
+        partitionIds:
+        - 0
+        - 0
+      properties:
+        nodeNames:
+          description: "Names specifying nodes to restart zone partitions. Case-sensitive.\
+            \ If empty/omitted, partitions on all nodes are restarted."
+          items:
+            type: string
+          type: array
+        zoneName:
+          description: "Name of the zone to restart partitions of. Without quotes,\
+            \ case-sensitive."
+          type: string
+        partitionIds:
+          description: "IDs of partitions to restart. If empty/omitted, all partitions\
+            \ will be restarted."
+          items:
+            format: int32
+            type: integer
+          type: array
+      type: object
+    SqlQuery:
+      description: Rest representation of sql query.
+      example:
+        phase: phase
+        schema: schema
+        node: node
+        startTime: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        type: type
+        sql: sql
+      properties:
+        id:
+          description: Sql query ID.
+          format: uuid
+          type: string
+        node:
+          description: Initiator node.
+          type: string
+        phase:
+          description: Phase.
+          type: string
+        type:
+          description: Type.
+          type: string
+        schema:
+          description: Schema.
+          type: string
+        sql:
+          description: SQL statement.
+          type: string
+        startTime:
+          description: Start time.
+          format: date-time
+          type: string
+      required:
+      - id
+      - node
+      - phase
+      - schema
+      - sql
+      - startTime
+      - type
+      type: object
+    State:
+      description: Possible node states.
+      enum:
+      - STARTING
+      - STARTED
+      - STOPPING
+      type: string
+    Transaction:
+      description: Rest representation of transaction.
+      example:
+        node: node
+        startTime: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        state: state
+        type: type
+        priority: priority
+      properties:
+        id:
+          description: Transaction ID.
+          format: uuid
+          type: string
+        node:
+          description: Coordinator node.
+          type: string
+        state:
+          description: State.
+          type: string
+        type:
+          description: Type.
+          type: string
+        priority:
+          description: Priority.
+          type: string
+        startTime:
+          description: Start time.
+          format: date-time
+          type: string
+      required:
+      - id
+      - node
+      - priority
+      - startTime
+      - state
+      - type
+      type: object
+    UnitStatus:
+      description: Unit status.
+      example:
+        versionToStatus:
+        - version: version
+          status: ""
+        - version: version
+          status: ""
+        id: id
+      properties:
+        id:
+          description: Unit identifier.
+          type: string
+        versionToStatus:
+          description: Map from unit version to unit deployment status.
+          items:
+            $ref: "#/components/schemas/UnitVersionStatus"
+          type: array
+      required:
+      - id
+      - versionToStatus
+      type: object
+    UnitVersionStatus:
+      description: Unit version and status.
+      example:
+        version: version
+        status: ""
+      properties:
+        version:
+          description: Unit version.
+          type: string
+        status:
+          allOf:
+          - $ref: "#/components/schemas/DeploymentStatus"
+          - description: Unit status.
+      required:
+      - status
+      - version
+      type: object
+    UpdateJobPriorityBody:
+      description: DTO of update job priority request body.
+      example:
+        priority: 0
+      properties:
+        priority:
+          description: Priority.
+          format: int32
+          type: integer
+      required:
+      - priority
+      type: object
+    deployMode:
+      description: Initial set of nodes to deploy.
+      enum:
+      - MAJORITY
+      - ALL
+      type: string
+    deployZipUnit_request:
+      properties:
+        unitContent:
+          description: The zip file with unit content to deploy.
+          items:
+            format: binary
+            type: string
+          type: array
+      required:
+      - unitContent
+      type: object
+    deployUnit_request:
+      properties:
+        unitContent:
+          description: The code to deploy.
+          items:
+            format: binary
+            type: string
+          type: array
+      required:
+      - unitContent
+      type: object
+    ClusterNode_address:
+      allOf:
+      - $ref: "#/components/schemas/NetworkAddress"
+      - description: Cluster network address information.
+      example:
+        port: 0
+        host: host
+    ClusterNode_metadata:
+      allOf:
+      - $ref: "#/components/schemas/NodeMetadata"
+      - description: Node metadata information.
+      example:
+        restHost: restHost
+        httpPort: 6
+        httpsPort: 1
+    ClusterState_clusterTag:
+      allOf:
+      - $ref: "#/components/schemas/ClusterTag"
+      - description: Unique tag that identifies the cluster.
+      example:
+        clusterName: clusterName
+        clusterId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+  securitySchemes:
+    basicAuth:
+      scheme: basic
+      type: http
+

@@ -1,0 +1,3 @@
+org.apache.ignite.internal.storage.pagememory.StorageMemoryIoModule
+org.apache.ignite.internal.storage.pagememory.index.IndexPageIoModule
+org.apache.ignite.internal.storage.pagememory.mv.MvPageIoModule

@@ -1,0 +1,559 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.ignite.internal.index;
+
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
+import static org.apache.ignite.internal.TestWrappers.unwrapIgniteImpl;
+import static org.apache.ignite.internal.TestWrappers.unwrapTableViewInternal;
+import static org.apache.ignite.internal.catalog.CatalogService.DEFAULT_STORAGE_PROFILE;
+import static org.apache.ignite.internal.lang.IgniteStringFormatter.format;
+import static org.apache.ignite.internal.lang.IgniteSystemProperties.colocationEnabled;
+import static org.apache.ignite.internal.sql.engine.util.QueryChecker.containsIndexScan;
+import static org.apache.ignite.internal.table.TableTestUtils.getIndexStrict;
+import static org.apache.ignite.internal.table.distributed.storage.InternalTableImpl.AWAIT_PRIMARY_REPLICA_TIMEOUT;
+import static org.apache.ignite.internal.testframework.matchers.CompletableFutureMatcher.willBe;
+import static org.apache.ignite.internal.testframework.matchers.CompletableFutureMatcher.willCompleteSuccessfully;
+import static org.apache.ignite.internal.testframework.matchers.CompletableFutureMatcher.willSucceedFast;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiPredicate;
+import java.util.stream.Stream;
+import org.apache.ignite.Ignite;
+import org.apache.ignite.internal.TestWrappers;
+import org.apache.ignite.internal.app.IgniteImpl;
+import org.apache.ignite.internal.catalog.CatalogManager;
+import org.apache.ignite.internal.catalog.descriptors.CatalogIndexDescriptor;
+import org.apache.ignite.internal.catalog.descriptors.CatalogTableDescriptor;
+import org.apache.ignite.internal.hlc.HybridClock;
+import org.apache.ignite.internal.hlc.HybridTimestamp;
+import org.apache.ignite.internal.index.message.IsNodeFinishedRwTransactionsStartedBeforeRequest;
+import org.apache.ignite.internal.network.NetworkMessage;
+import org.apache.ignite.internal.partition.replicator.network.command.BuildIndexCommand;
+import org.apache.ignite.internal.partitiondistribution.Assignment;
+import org.apache.ignite.internal.partitiondistribution.TokenizedAssignments;
+import org.apache.ignite.internal.placementdriver.PlacementDriver;
+import org.apache.ignite.internal.placementdriver.ReplicaMeta;
+import org.apache.ignite.internal.raft.Command;
+import org.apache.ignite.internal.replicator.ReplicationGroupId;
+import org.apache.ignite.internal.replicator.TablePartitionId;
+import org.apache.ignite.internal.replicator.ZonePartitionId;
+import org.apache.ignite.internal.sql.BaseSqlIntegrationTest;
+import org.apache.ignite.internal.sql.SqlCommon;
+import org.apache.ignite.internal.storage.StorageException;
+import org.apache.ignite.internal.storage.index.IndexRow;
+import org.apache.ignite.internal.storage.index.IndexStorage;
+import org.apache.ignite.internal.storage.index.SortedIndexStorage;
+import org.apache.ignite.internal.table.InternalTable;
+import org.apache.ignite.internal.table.NodeUtils;
+import org.apache.ignite.internal.table.TableViewInternal;
+import org.apache.ignite.internal.tx.message.WriteIntentSwitchReplicaRequest;
+import org.apache.ignite.internal.util.Cursor;
+import org.apache.ignite.raft.jraft.rpc.WriteActionRequest;
+import org.apache.ignite.table.Table;
+import org.apache.ignite.tx.Transaction;
+import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Integration test of index building. */
+public class ItBuildIndexTest extends BaseSqlIntegrationTest {
+    private static final String SCHEMA_NAME = SqlCommon.DEFAULT_SCHEMA_NAME;
+
+    private static final String ZONE_NAME = "ZONE_TABLE";
+
+    private static final String TABLE_NAME = "TEST_TABLE";
+
+    private static final String INDEX_NAME = "TEST_INDEX";
+
+    @AfterEach
+    void tearDown() {
+        sql("DROP TABLE IF EXISTS " + TABLE_NAME);
+        sql("DROP ZONE IF EXISTS " + ZONE_NAME);
+
+        CLUSTER.runningNodes().map(TestWrappers::unwrapIgniteImpl).forEach(IgniteImpl::stopDroppingMessages);
+    }
+
+    @ParameterizedTest(name = "replicas : {0}")
+    @ValueSource(ints = {1, 2, 3})
+    void testBuildIndexOnStableTopology(int replicas) throws Exception {
+        int partitions = 2;
+
+        createAndPopulateTable(replicas, partitions);
+
+        createIndex(INDEX_NAME);
+
+        checkIndexBuild(partitions, replicas, INDEX_NAME);
+
+        assertQuery(format("SELECT /*+ FORCE_INDEX({}) */ * FROM {} WHERE i1 > 0", INDEX_NAME, TABLE_NAME))
+                .matches(containsIndexScan("PUBLIC", TABLE_NAME, INDEX_NAME))
+                .returns(1, 1)
+                .returns(2, 2)
+                .returns(3, 3)
+                .returns(4, 4)
+                .returns(5, 5)
+                .check();
+    }
+
+    @Test
+    void testChangePrimaryReplicaOnMiddleBuildIndex() throws Exception {
+        IgniteImpl currentPrimary = prepareBuildIndexToChangePrimaryReplica();
+
+        changePrimaryReplica(currentPrimary);
+
+        // Let's make sure that the indexes are eventually built.
+        checkIndexBuild(1, initialNodes(), INDEX_NAME);
+    }
+
+    private static IgniteImpl primaryReplica(ReplicationGroupId groupId) {
+        IgniteImpl node = unwrapIgniteImpl(CLUSTER.aliveNode());
+
+        CompletableFuture<ReplicaMeta> primaryReplicaMetaFuture = node.placementDriver()
+                .awaitPrimaryReplica(groupId, node.clock().now(), AWAIT_PRIMARY_REPLICA_TIMEOUT, SECONDS);
+
+        assertThat(primaryReplicaMetaFuture, willCompleteSuccessfully());
+
+        String primaryReplicaName = primaryReplicaMetaFuture.join().getLeaseholder();
+
+        assertNotNull(primaryReplicaName);
+
+        IgniteImpl primaryReplicaNode = findByConsistentId(primaryReplicaName);
+
+        assertNotNull(primaryReplicaNode, String.format("Node %s not found", primaryReplicaName));
+
+        return primaryReplicaNode;
+    }
+
+    /**
+     * Prepares an index build for a primary replica change.
+     * <ul>
+     *     <li>Creates a table (replicas = {@link #initialNodes()}, partitions = 1) and populates it;</li>
+     *     <li>Creates an index;</li>
+     *     <li>Drop send {@link BuildIndexCommand} from the primary replica.</li>
+     * </ul>
+     */
+    private IgniteImpl prepareBuildIndexToChangePrimaryReplica() throws Exception {
+        int nodes = initialNodes();
+        assertThat(nodes, greaterThanOrEqualTo(2));
+
+        createAndPopulateTable(nodes, 1);
+
+        var tableGroupId = replicationGroupId(TABLE_NAME, 0);
+
+        IgniteImpl primary = primaryReplica(tableGroupId);
+
+        CompletableFuture<Integer> sendBuildIndexCommandFuture = new CompletableFuture<>();
+
+        primary.dropMessages(waitSendBuildIndexCommand(sendBuildIndexCommandFuture, true));
+
+        createIndex(INDEX_NAME);
+
+        assertThat(sendBuildIndexCommandFuture, willBe(indexId(INDEX_NAME)));
+
+        return primary;
+    }
+
+    private static ReplicationGroupId replicationGroupId(String tableName, int partitionIndex) {
+        IgniteImpl node = unwrapIgniteImpl(CLUSTER.aliveNode());
+
+        HybridClock clock = node.clock();
+        CatalogManager catalogManager = node.catalogManager();
+
+        CatalogTableDescriptor tableDescriptor = catalogManager.activeCatalog(clock.nowLong()).table(SCHEMA_NAME, tableName);
+
+        assertNotNull(tableDescriptor, String.format("Table %s not found", tableName));
+
+        return colocationEnabled() ? new ZonePartitionId(tableDescriptor.zoneId(), partitionIndex)
+                : new TablePartitionId(tableDescriptor.id(), partitionIndex);
+    }
+
+    private static void changePrimaryReplica(IgniteImpl currentPrimary) throws InterruptedException {
+        IgniteImpl nextPrimary = CLUSTER.runningNodes()
+                .map(TestWrappers::unwrapIgniteImpl)
+                .filter(n -> n != currentPrimary)
+                .findAny()
+                .orElseThrow();
+
+        CompletableFuture<Integer> sendBuildIndexCommandFuture = new CompletableFuture<>();
+
+        nextPrimary.dropMessages(waitSendBuildIndexCommand(sendBuildIndexCommandFuture, false));
+
+        // Let's change the primary replica for partition 0.
+        NodeUtils.transferPrimary(
+                CLUSTER.runningNodes().map(TestWrappers::unwrapIgniteImpl).collect(toList()),
+                replicationGroupId(TABLE_NAME, 0),
+                nextPrimary.name()
+        );
+
+        // Make sure that the index build command will be sent from the new primary replica.
+        assertThat(sendBuildIndexCommandFuture, willSucceedFast());
+    }
+
+    @Test
+    @Disabled("https://issues.apache.org/jira/browse/IGNITE-21546")
+    void writeIntentFromTxAbandonedBeforeShouldNotBeIndexed() throws Exception {
+        createTable(1, 1);
+
+        disableWriteIntentSwitchExecution();
+
+        // Create and abandon a transaction.
+        int txCoordinatorOrdinal = 2;
+        Transaction tx = CLUSTER.node(txCoordinatorOrdinal).transactions().begin();
+        insertDataInTransaction(tx, TABLE_NAME, List.of("I0", "I1"), new Object[]{1, 1});
+
+        CLUSTER.restartNode(txCoordinatorOrdinal);
+
+        createIndex(INDEX_NAME);
+        await("Index did not become available in time")
+                .atMost(10, SECONDS)
+                .until(() -> isIndexAvailable(unwrapIgniteImpl(CLUSTER.aliveNode()), INDEX_NAME));
+
+        verifyNoNodesHaveAnythingInIndex();
+    }
+
+    @Test
+    @Disabled("https://issues.apache.org/jira/browse/IGNITE-21546")
+    void writeIntentFromTxAbandonedWhileWaitingForTransactionsToFinishShouldNotBeIndexed() throws Exception {
+        createTable(1, 1);
+
+        // Both disable write intent switch execution and track when we start waiting for transactions to finish before index build.
+        CompletableFuture<Void> startedWaitForPreIndexTxsToFinish = new CompletableFuture<>();
+        CLUSTER.nodes().forEach(node -> {
+            unwrapIgniteImpl(node).dropMessages((recipientId, message) -> {
+                if (message instanceof WriteIntentSwitchReplicaRequest) {
+                    return true;
+                }
+
+                if (message instanceof IsNodeFinishedRwTransactionsStartedBeforeRequest) {
+                    startedWaitForPreIndexTxsToFinish.complete(null);
+                }
+
+                return false;
+            });
+        });
+
+        // Create and abandon a transaction.
+        int txCoordinatorOrdinal = 2;
+        Transaction tx = CLUSTER.node(txCoordinatorOrdinal).transactions().begin();
+        insertDataInTransaction(tx, TABLE_NAME, List.of("I0", "I1"), new Object[]{1, 1});
+
+        createIndex(INDEX_NAME);
+        assertThat(startedWaitForPreIndexTxsToFinish, willCompleteSuccessfully());
+
+        // The index pre-build wait has started, let's restart the coordinator to abandon the transaction and abruptly terminate
+        // the pre-build wait.
+        CLUSTER.restartNode(txCoordinatorOrdinal);
+
+        await("Index did not become available in time")
+                .atMost(10, SECONDS)
+                .until(() -> isIndexAvailable(unwrapIgniteImpl(CLUSTER.aliveNode()), INDEX_NAME));
+
+        verifyNoNodesHaveAnythingInIndex();
+    }
+
+    private void verifyNoNodesHaveAnythingInIndex() {
+        for (int nodeIndex = 0; nodeIndex < initialNodes(); nodeIndex++) {
+            IgniteImpl ignite = unwrapIgniteImpl(node(nodeIndex));
+
+            CatalogIndexDescriptor indexDescriptor = indexDescriptor(INDEX_NAME, ignite);
+            SortedIndexStorage indexStorage = (SortedIndexStorage) indexStorage(indexDescriptor, 0, ignite);
+
+            if (indexStorage != null) {
+                try (Cursor<IndexRow> indexRows = indexStorage.readOnlyScan(null, null, 0)) {
+                    assertFalse(indexRows.hasNext(), "Nothing should have been put to the index, but it was found on node " + nodeIndex);
+                }
+            }
+        }
+    }
+
+    private static void disableWriteIntentSwitchExecution() {
+        CLUSTER.runningNodes().forEach(ignite -> {
+            unwrapIgniteImpl(ignite).dropMessages((recipientId, message) -> message instanceof WriteIntentSwitchReplicaRequest);
+        });
+    }
+
+    private static CatalogIndexDescriptor indexDescriptor(String indexName, IgniteImpl ignite) {
+        return getIndexStrict(ignite.catalogManager(), indexName, ignite.clock().nowLong());
+    }
+
+    private static @Nullable IndexStorage indexStorage(CatalogIndexDescriptor indexDescriptor, int partitionId, IgniteImpl ignite) {
+        TableViewInternal tableViewInternal = tableViewInternal(indexDescriptor.tableId(), ignite);
+
+        int indexId = indexDescriptor.id();
+
+        IndexStorage indexStorage;
+        try {
+            indexStorage = tableViewInternal.internalTable().storage().getIndex(partitionId, indexId);
+        } catch (StorageException e) {
+            if (e.getMessage().contains("Partition ID " + partitionId + " does not exist")) {
+                return null;
+            }
+
+            throw e;
+        }
+
+        assertNotNull(indexStorage, String.format("No index storage exists for indexId=%s, partitionId=%s", indexId, partitionId));
+
+        return indexStorage;
+    }
+
+    private static TableViewInternal tableViewInternal(int tableId, Ignite ignite) {
+        CompletableFuture<List<Table>> tablesFuture = ignite.tables().tablesAsync();
+
+        assertThat(tablesFuture, willCompleteSuccessfully());
+
+        TableViewInternal tableViewInternal = tablesFuture.join().stream()
+                .map(TestWrappers::unwrapTableViewInternal)
+                .filter(table -> table.tableId() == tableId)
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(tableViewInternal, "No table object found for tableId=" + tableId);
+
+        return tableViewInternal;
+    }
+
+    @SafeVarargs
+    private static String toValuesString(List<Object>... values) {
+        return Stream.of(values)
+                .peek(Assertions::assertNotNull)
+                .map(objects -> objects.stream().map(Object::toString).collect(joining(", ", "(", ")")))
+                .collect(joining(", "));
+    }
+
+    private static void createAndPopulateTable(int replicas, int partitions) {
+        createTable(replicas, partitions);
+
+        sql(format(
+                "INSERT INTO {} VALUES {}",
+                TABLE_NAME, toValuesString(List.of(1, 1), List.of(2, 2), List.of(3, 3), List.of(4, 4), List.of(5, 5))
+        ));
+    }
+
+    private static void createTable(int replicas, int partitions) {
+        sql(format("CREATE ZONE IF NOT EXISTS {} (REPLICAS {}, PARTITIONS {}) STORAGE PROFILES ['{}']",
+                ZONE_NAME, replicas, partitions, DEFAULT_STORAGE_PROFILE
+        ));
+
+        sql(format(
+                "CREATE TABLE {} (i0 INTEGER PRIMARY KEY, i1 INTEGER) ZONE {}",
+                TABLE_NAME, ZONE_NAME
+        ));
+    }
+
+    private void createIndex(String indexName) throws Exception {
+        // We execute this operation asynchronously, because some tests block network messages, which makes the underlying code
+        // stuck with timeouts. We don't need to wait for the operation to complete, as we wait for the necessary invariants further
+        // below.
+        CLUSTER.aliveNode().sql()
+                .executeAsync(null, format("CREATE INDEX {} ON {} (i1)", indexName, TABLE_NAME))
+                .whenComplete((res, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to create index", ex);
+                    }
+                });
+
+        waitForIndex(indexName);
+    }
+
+    /**
+     * Waits for all nodes in the cluster to have the given index in the Catalog.
+     *
+     * @param indexName Name of an index to wait for.
+     */
+    private static void waitForIndex(String indexName) throws InterruptedException {
+        await().atMost(10, SECONDS).until(
+                () -> CLUSTER.runningNodes()
+                        .map(TestWrappers::unwrapIgniteImpl)
+                        .map(node -> getIndexDescriptor(node, indexName))
+                        .allMatch(Objects::nonNull)
+        );
+    }
+
+    /**
+     * Creates a drop {@link BuildIndexCommand} predicate for the node and also allows you to track when this command will be sent and for
+     * which index.
+     *
+     * @param sendBuildIndexCommandFuture Future that completes when {@link BuildIndexCommand} is sent with the index ID for which
+     *         the command was sent.
+     * @param dropBuildIndexCommand {@code True} to drop {@link BuildIndexCommand}.
+     */
+    private static BiPredicate<String, NetworkMessage> waitSendBuildIndexCommand(
+            CompletableFuture<Integer> sendBuildIndexCommandFuture,
+            boolean dropBuildIndexCommand
+    ) {
+        return (nodeConsistentId, networkMessage) -> {
+            if (networkMessage instanceof WriteActionRequest) {
+                Command command = ((WriteActionRequest) networkMessage).deserializedCommand();
+
+                assertNotNull(command);
+
+                if (command instanceof BuildIndexCommand) {
+                    sendBuildIndexCommandFuture.complete(((BuildIndexCommand) command).indexId());
+
+                    return dropBuildIndexCommand;
+                }
+            }
+
+            return false;
+        };
+    }
+
+    private static void checkIndexBuild(int partitions, int replicas, String indexName) throws Exception {
+        Map<Integer, Set<String>> nodesWithBuiltIndexesByPartitionId = waitForIndexBuild(TABLE_NAME, indexName);
+
+        // Check that the number of nodes with built indexes is equal to the number of replicas.
+        assertEquals(partitions, nodesWithBuiltIndexesByPartitionId.size());
+
+        for (Entry<Integer, Set<String>> entry : nodesWithBuiltIndexesByPartitionId.entrySet()) {
+            assertEquals(
+                    replicas,
+                    entry.getValue().size(),
+                    format("p={}, nodes={}", entry.getKey(), entry.getValue())
+            );
+        }
+
+        await().atMost(10, SECONDS).until(() -> isIndexAvailable(unwrapIgniteImpl(CLUSTER.aliveNode()), INDEX_NAME));
+
+        waitForReadTimestampThatObservesMostRecentCatalog();
+    }
+
+    /**
+     * Returns the index ID from the catalog.
+     *
+     * @param indexName Index name.
+     */
+    private static Integer indexId(String indexName) {
+        CatalogIndexDescriptor indexDescriptor = getIndexDescriptor(unwrapIgniteImpl(CLUSTER.aliveNode()), indexName);
+
+        assertNotNull(indexDescriptor, String.format("Index %s not found", indexName));
+
+        return indexDescriptor.id();
+    }
+
+    /**
+     * Waits for the index to be built on all nodes.
+     *
+     * @param tableName Table name.
+     * @param indexName Index name.
+     * @return Node names on which the partition index was built.
+     */
+    private static Map<Integer, Set<String>> waitForIndexBuild(String tableName, String indexName) {
+        Map<Integer, Set<String>> partitionIdToNodes = collectAssignments(tableName);
+
+        int indexId = indexId(indexName);
+
+        CLUSTER.runningNodes().forEach(node -> {
+            InternalTable internalTable = internalTable(node, tableName);
+
+            for (Entry<Integer, Set<String>> entry : partitionIdToNodes.entrySet()) {
+                // Let's check if there is a node in the partition assignments.
+                if (!entry.getValue().contains(node.name())) {
+                    continue;
+                }
+
+                IndexStorage index = internalTable.storage().getIndex(entry.getKey(), indexId);
+
+                assertNotNull(index, String.format("No index %d for partition %d", indexId, entry.getKey()));
+
+                await().atMost(10, SECONDS)
+                        .pollInterval(10, MILLISECONDS)
+                        .until(() -> index.getNextRowIdToBuild() == null);
+            }
+        });
+
+        return partitionIdToNodes;
+    }
+
+    private static Map<Integer, Set<String>> collectAssignments(String tableName) {
+        Map<Integer, Set<String>> partitionIdToNodes = new HashMap<>();
+
+        IgniteImpl node = unwrapIgniteImpl(CLUSTER.aliveNode());
+
+        InternalTable internalTable = internalTable(node, tableName);
+
+        PlacementDriver placementDriver = node.placementDriver();
+
+        HybridTimestamp now = node.clock().now();
+
+        for (int partitionId = 0; partitionId < internalTable.partitions(); partitionId++) {
+            var tableGroupId = replicationGroupId(tableName, partitionId);
+
+            CompletableFuture<TokenizedAssignments> assignmentsFuture = placementDriver.getAssignments(tableGroupId, now);
+
+            assertThat(assignmentsFuture, willCompleteSuccessfully());
+
+            Set<String> assignments = assignmentsFuture.join()
+                    .nodes()
+                    .stream()
+                    .map(Assignment::consistentId)
+                    .collect(toSet());
+
+            partitionIdToNodes.put(partitionId, assignments);
+        }
+
+        return partitionIdToNodes;
+    }
+
+    /**
+     * Returns the table by name.
+     *
+     * @param node Node.
+     * @param tableName Table name.
+     */
+    private static InternalTable internalTable(Ignite node, String tableName) {
+        CompletableFuture<Table> tableFuture = node.tables().tableAsync(tableName);
+
+        assertThat(tableFuture, willSucceedFast());
+
+        TableViewInternal tableViewInternal = unwrapTableViewInternal(tableFuture.join());
+
+        return tableViewInternal.internalTable();
+    }
+
+    /**
+     * Returns table index descriptor of the given index at the given node, or {@code null} if no such index exists.
+     *
+     * @param node Node.
+     * @param indexName Index name.
+     */
+    private static @Nullable CatalogIndexDescriptor getIndexDescriptor(IgniteImpl node, String indexName) {
+        HybridClock clock = node.clock();
+        CatalogManager catalogManager = node.catalogManager();
+        return catalogManager.activeCatalog(clock.nowLong()).aliveIndex(SCHEMA_NAME, indexName);
+    }
+}

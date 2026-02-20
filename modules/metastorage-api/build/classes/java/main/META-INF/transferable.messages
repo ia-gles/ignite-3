@@ -1,0 +1,12 @@
+org.apache.ignite.internal.metastorage.dsl MetaStorageMessageGroup 
+org.apache.ignite.internal.metastorage.dsl Statement IfStatement 
+org.apache.ignite.internal.metastorage.dsl CompoundCondition 
+org.apache.ignite.internal.metastorage CommandId 
+org.apache.ignite.internal.metastorage.dsl SimpleCondition ValueCondition 
+org.apache.ignite.internal.metastorage.dsl Operation 
+org.apache.ignite.internal.metastorage.dsl Iif 
+org.apache.ignite.internal.metastorage.dsl SimpleCondition 
+org.apache.ignite.internal.metastorage.dsl SimpleCondition RevisionCondition 
+org.apache.ignite.internal.metastorage.dsl Statement UpdateStatement 
+org.apache.ignite.internal.metastorage.dsl StatementResult 
+org.apache.ignite.internal.metastorage.dsl Update 

@@ -1,0 +1,12 @@
+org.apache.ignite.internal.replicator.message ReplicaMessageGroup 
+org.apache.ignite.internal.replicator.message AwaitReplicaResponse 
+org.apache.ignite.internal.replicator.message AwaitReplicaRequest 
+org.apache.ignite.internal.replicator.command SafeTimeSyncCommand 
+org.apache.ignite.internal.replicator.message ReplicaResponse 
+org.apache.ignite.internal.replicator.message PrimaryReplicaChangeCommand 
+org.apache.ignite.internal.replicator.message ReplicaSafeTimeSyncRequest 
+org.apache.ignite.internal.replicator.message TablePartitionIdMessage 
+org.apache.ignite.internal.replicator.message ErrorTimestampAwareReplicaResponse 
+org.apache.ignite.internal.replicator.message ZonePartitionIdMessage 
+org.apache.ignite.internal.replicator.message ErrorReplicaResponse 
+org.apache.ignite.internal.replicator.message TimestampAwareReplicaResponse 

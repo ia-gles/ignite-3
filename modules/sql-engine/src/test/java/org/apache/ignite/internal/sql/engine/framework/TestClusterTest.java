@@ -1,0 +1,387 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.ignite.internal.sql.engine.framework;
+
+import static org.apache.ignite.internal.sql.engine.util.SqlTestUtils.convertSqlRows;
+import static org.apache.ignite.internal.testframework.IgniteTestUtils.await;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.temporal.ChronoUnit;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Flow.Publisher;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.apache.ignite.internal.catalog.commands.CatalogUtils;
+import org.apache.ignite.internal.hlc.HybridClock;
+import org.apache.ignite.internal.sql.engine.InternalSqlRow;
+import org.apache.ignite.internal.sql.engine.exec.AsyncDataCursor;
+import org.apache.ignite.internal.sql.engine.exec.ExecutionContext;
+import org.apache.ignite.internal.sql.engine.exec.PartitionWithConsistencyToken;
+import org.apache.ignite.internal.sql.engine.exec.RowHandler.RowFactory;
+import org.apache.ignite.internal.sql.engine.exec.ScannableTable;
+import org.apache.ignite.internal.sql.engine.exec.exp.RangeCondition;
+import org.apache.ignite.internal.sql.engine.prepare.KeyValueGetPlan;
+import org.apache.ignite.internal.sql.engine.prepare.MultiStepPlan;
+import org.apache.ignite.internal.sql.engine.prepare.QueryPlan;
+import org.apache.ignite.internal.sql.engine.rel.IgniteIndexScan;
+import org.apache.ignite.internal.sql.engine.rel.IgniteRel;
+import org.apache.ignite.internal.sql.engine.rel.IgniteTableScan;
+import org.apache.ignite.internal.sql.engine.util.SqlTestUtils;
+import org.apache.ignite.internal.systemview.api.SystemViews;
+import org.apache.ignite.internal.testframework.BaseIgniteAbstractTest;
+import org.apache.ignite.internal.tx.InternalTransaction;
+import org.apache.ignite.internal.type.NativeTypes;
+import org.apache.ignite.internal.util.AsyncCursor;
+import org.apache.ignite.internal.util.AsyncCursor.BatchedResult;
+import org.apache.ignite.internal.util.SubscriptionUtils;
+import org.apache.ignite.internal.util.subscription.TransformingPublisher;
+import org.apache.ignite.lang.ErrorGroups.Sql;
+import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Tests for test execution runtime used in benchmarking.
+ */
+public class TestClusterTest extends BaseIgniteAbstractTest {
+    private static final int TABLE_SIZE = 10_000;
+
+    private final ScannableTable table = new ScannableTable() {
+        @Override
+        public <RowT> Publisher<RowT> scan(
+                ExecutionContext<RowT> ctx,
+                PartitionWithConsistencyToken partWithConsistencyToken,
+                RowFactory<RowT> rowFactory,
+                int @Nullable [] requiredColumns
+        ) {
+            return new TransformingPublisher<>(
+                    SubscriptionUtils.fromIterable(
+                            DataProvider.fromRow(
+                                    new Object[]{42, UUID.randomUUID().toString()}, TABLE_SIZE / CatalogUtils.DEFAULT_PARTITION_COUNT
+                            )
+                    ), rowFactory::create
+            );
+        }
+
+        @Override
+        public <RowT> Publisher<RowT> indexRangeScan(ExecutionContext<RowT> ctx, PartitionWithConsistencyToken partWithConsistencyToken,
+                RowFactory<RowT> rowFactory, int indexId, List<String> columns, @Nullable RangeCondition<RowT> cond,
+
+                int @Nullable [] requiredColumns) {
+
+            return new TransformingPublisher<>(
+                    SubscriptionUtils.fromIterable(
+                            DataProvider.fromRow(
+                                    new Object[]{42, UUID.randomUUID().toString()}, 10
+                            )
+                    ), rowFactory::create
+            );
+        }
+
+        @Override
+        public <RowT> Publisher<RowT> indexLookup(ExecutionContext<RowT> ctx, PartitionWithConsistencyToken partWithConsistencyToken,
+                RowFactory<RowT> rowFactory, int indexId, List<String> columns, RowT key,
+                int @Nullable [] requiredColumns) {
+
+            return new TransformingPublisher<>(
+                    SubscriptionUtils.fromIterable(
+                            DataProvider.fromRow(
+                                    new Object[]{42, UUID.randomUUID().toString()}, 1
+                            )
+                    ), rowFactory::create
+            );
+        }
+
+        @Override
+        public <RowT> CompletableFuture<@Nullable RowT> primaryKeyLookup(ExecutionContext<RowT> ctx, InternalTransaction explicitTx,
+                RowFactory<RowT> rowFactory, RowT key,
+                int @Nullable [] requiredColumns) {
+            return CompletableFuture.completedFuture(rowFactory.create());
+        }
+
+        @Override
+        public CompletableFuture<Long> estimatedSize() {
+            return CompletableFuture.completedFuture(42L);
+        }
+    };
+
+    // @formatter:off
+    private final TestCluster cluster = TestBuilders.cluster()
+            .nodes("N1", "N2")
+            .defaultAssignmentsProvider(tableName -> (partitionsCount, includeBackups) -> IntStream.range(0, partitionsCount)
+                    .mapToObj(part -> List.of(part % 2 == 0 ? "N1" : "N2"))
+                    .collect(Collectors.toList())
+            )
+            .defaultDataProvider(tableName -> table)
+            // Register system views
+            .addSystemView(SystemViews.<Object[]>clusterViewBuilder()
+                    .name("NODES")
+                    .addColumn("PID", NativeTypes.INT64, v -> v[0])
+                    .addColumn("OS_NAME", NativeTypes.stringOf(64), v -> v[1])
+                    .dataProvider(SubscriptionUtils.fromIterable(Collections.singleton(new Object[]{42L, "mango"})))
+                    .build())
+            .addSystemView(SystemViews.<Object[]>nodeViewBuilder()
+                    .name("NODE_N2")
+                    .nodeNameColumnAlias("NODE_NAME")
+                    .addColumn("RND", NativeTypes.INT32, v -> v[0])
+                    .dataProvider(SubscriptionUtils.fromIterable(Collections.singleton(new Object[]{42})))
+                    .build())
+            .registerSystemView("N1", "NODES")
+            .registerSystemView("N1", "NODES")
+            .registerSystemView("N2", "NODE_N2")
+            .build();
+    // @formatter:on
+
+    @AfterEach
+    public void stopCluster() throws Exception {
+        cluster.stop();
+    }
+
+    @BeforeEach
+    public void initCluster() {
+        cluster.start();
+
+        cluster.node("N1").initSchema(
+                "CREATE TABLE t1 (id INT, val VARCHAR(64), CONSTRAINT sorted_idx PRIMARY KEY USING SORTED (id))"
+        );
+    }
+
+    /**
+     * Runs a simple SELECT query.
+     */
+    @Test
+    public void testSimpleQuery() {
+        TestNode gatewayNode = cluster.node("N1");
+        String query = "SELECT * FROM t1";
+
+        QueryPlan plan = gatewayNode.prepare(query);
+
+        // Ensure the plan contains full table scan.
+        assertInstanceOf(MultiStepPlan.class, plan);
+        assertInstanceOf(IgniteTableScan.class, lastNode(((MultiStepPlan) plan).getRel()));
+
+        for (var row : await(gatewayNode.executeQuery(query).requestNextAsync(TABLE_SIZE)).items()) {
+            assertNotNull(row);
+        }
+    }
+
+    @Test
+    public void testSimpleFromCreatedTableByDdl() {
+        TestNode gatewayNode = cluster.node("N1");
+
+        gatewayNode.initSchema(
+                "CREATE TABLE t2 (id INT PRIMARY KEY, val VARCHAR(64))"
+        );
+
+        String query = "SELECT * FROM t2";
+
+        QueryPlan plan = gatewayNode.prepare(query);
+
+        for (var row : await(gatewayNode.executeQuery(query).requestNextAsync(TABLE_SIZE)).items()) {
+            assertNotNull(row);
+        }
+
+        // Ensure the plan contains full table scan.
+        assertInstanceOf(MultiStepPlan.class, plan);
+        assertInstanceOf(IgniteTableScan.class, lastNode(((MultiStepPlan) plan).getRel()));
+    }
+
+    @Test
+    public void testSelectByKey() {
+        TestNode gatewayNode = cluster.node("N1");
+        String query = "SELECT val, 100 FROM t1 WHERE ID = 1";
+
+        QueryPlan plan = gatewayNode.prepare(query);
+
+        for (InternalSqlRow row : await(gatewayNode.executeQuery(query).requestNextAsync(TABLE_SIZE)).items()) {
+            assertNotNull(row);
+        }
+
+        // Ensure the plan uses index.
+        assertInstanceOf(KeyValueGetPlan.class, plan);
+    }
+
+    @Test
+    public void testSelectRange() {
+        TestNode gatewayNode = cluster.node("N1");
+        String query = "SELECT * FROM t1 WHERE ID > 1";
+
+        QueryPlan plan = gatewayNode.prepare(query);
+
+        for (InternalSqlRow row : await(gatewayNode.executeQuery(query).requestNextAsync(TABLE_SIZE)).items()) {
+            assertNotNull(row);
+        }
+
+        // Ensure the plan uses index.
+        assertInstanceOf(MultiStepPlan.class, plan);
+        assertInstanceOf(IgniteIndexScan.class, lastNode(((MultiStepPlan) plan).getRel()));
+        assertEquals("SORTED_IDX", ((IgniteIndexScan) lastNode(((MultiStepPlan) plan).getRel())).indexName());
+    }
+
+    /** Check that already stopped message service correctly process incoming message. */
+    @Test
+    public void stoppedMessageServiceNotThrowsException() throws Exception {
+        TestNode gatewayNode = cluster.node("N1");
+
+        TestNode stoppedNode = cluster.node("N2");
+
+        AsyncCursor<InternalSqlRow> cur = gatewayNode.executeQuery("SELECT * FROM t1 WHERE ID > 1");
+
+        await(cur.requestNextAsync(1));
+
+        stoppedNode.holdLock().block();
+
+        try {
+            stoppedNode.messageService().stop();
+
+            await(cur.closeAsync());
+
+            gatewayNode.stop();
+
+            assertFalse(stoppedNode.exceptionRaised);
+        } finally {
+            stoppedNode.holdLock().unblock();
+        }
+    }
+
+    /** Checks the propagation of hybrid logical time from the initiator to other nodes. */
+    @Test
+    public void testHybridTimestampPropagationFromInitiator() {
+        TestNode initiator = cluster.node("N1");
+
+        HybridClock initiatorClock = initiator.clock();
+        HybridClock otherNodeClock = cluster.node("N2").clock();
+
+        initiatorClock.update(initiatorClock.now().addPhysicalTime(ChronoUnit.YEARS.getDuration().toMillis()));
+
+        assertTrue(initiator.clockService().after(initiatorClock.now(), otherNodeClock.now()));
+
+        AsyncCursor<InternalSqlRow> cur = initiator.executeQuery("SELECT * FROM t1");
+
+        await(cur.requestNextAsync(1));
+
+        assertEquals(initiator.clock().now().getPhysical(), otherNodeClock.now().getPhysical());
+
+        await(cur.closeAsync());
+    }
+
+    /** Checks the propagation of hybrid logical time from other nodes to the initiator. */
+    @Test
+    public void testHybridTimestampPropagationToInitiator() {
+        TestNode initiator = cluster.node("N1");
+        TestNode otherNode = cluster.node("N2");
+
+        HybridClock initiatorClock = initiator.clock();
+        HybridClock otherNodeClock = otherNode.clock();
+
+        otherNodeClock.update(otherNodeClock.now().addPhysicalTime(ChronoUnit.YEARS.getDuration().toMillis()));
+
+        assertTrue(otherNode.clockService().after(otherNodeClock.now(), initiatorClock.now()));
+
+        AsyncCursor<InternalSqlRow> cur = initiator.executeQuery("SELECT * FROM t1");
+
+        await(cur.requestNextAsync(TABLE_SIZE));
+
+        assertEquals(otherNodeClock.now().getPhysical(), initiatorClock.now().getPhysical());
+
+        await(cur.closeAsync());
+    }
+
+    private static IgniteRel lastNode(IgniteRel root) {
+        while (!root.getInputs().isEmpty()) {
+            root = (IgniteRel) root.getInput(0);
+        }
+
+        return root;
+    }
+
+    @Test
+    public void testQuerySystemViews() {
+        TestNode gatewayNode = cluster.node("N1");
+
+        BatchedResult<InternalSqlRow> results = await(
+                gatewayNode.executeQuery("SELECT * FROM SYSTEM.NODES, SYSTEM.NODE_N2")
+                        .requestNextAsync(TABLE_SIZE)
+        );
+        List<List<Object>> rows = convertSqlRows(results.items());
+
+        assertEquals(List.of(List.of(42L, "mango", "N2", 42)), rows);
+    }
+
+    @Test
+    public void testNodeInitSchema() {
+        TestNode gatewayNode = cluster.node("N1");
+
+        gatewayNode.initSchema("CREATE INDEX T1_NEW_HASH_VAK_IDX ON T1 USING HASH (VAL)");
+
+        MultiStepPlan plan = (MultiStepPlan) gatewayNode.prepare("SELECT * FROM t1 WHERE val = ?");
+        assertThat(plan.explain(), containsString("index: T1_NEW_HASH_VAK_IDX"));
+    }
+
+    @Test
+    public void testGetCountPlan() {
+        TestNode gatewayNode = cluster.node("N1");
+
+        BatchedResult<InternalSqlRow> results = await(
+                gatewayNode.executeQuery("SELECT 'hello', COUNT(*) FROM t1")
+                        .requestNextAsync(TABLE_SIZE)
+        );
+
+        List<List<Object>> rows = convertSqlRows(results.items());
+        assertEquals(List.of(List.of("hello", 42L)), rows);
+    }
+
+    @Test
+    public void testExecutionWithDynamicParam() {
+        TestNode node = cluster.node("N1");
+        Object[] params = {1, null};
+
+        AsyncDataCursor<InternalSqlRow> cursor = node.executeQuery("SELECT ?, ?", params);
+        BatchedResult<InternalSqlRow> res = await(cursor.requestNextAsync(1));
+
+        assertThat(res.hasMore(), is(false));
+        assertThat(res.items(), hasSize(1));
+        assertThat(res.items().get(0).fieldCount(), is(2));
+        assertThat(res.items().get(0).get(0), is(1));
+        assertThat(res.items().get(0).get(1), nullValue());
+    }
+
+    @Test
+    public void testExecutionWithMissingDynamicParam() {
+        TestNode node = cluster.node("N1");
+
+        SqlTestUtils.assertThrowsSqlException(
+                Sql.STMT_VALIDATION_ERR,
+                "Unexpected number of query parameters. Provided 1 but there is only 2 dynamic parameter(s)",
+                () -> node.executeQuery("SELECT ?/?", 1)
+        );
+    }
+}

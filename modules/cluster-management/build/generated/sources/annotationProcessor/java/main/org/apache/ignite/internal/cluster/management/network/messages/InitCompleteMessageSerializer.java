@@ -1,0 +1,32 @@
+package org.apache.ignite.internal.cluster.management.network.messages;
+
+import java.lang.Override;
+import org.apache.ignite.internal.network.serialization.MessageMappingException;
+import org.apache.ignite.internal.network.serialization.MessageSerializer;
+import org.apache.ignite.internal.network.serialization.MessageWriter;
+
+class InitCompleteMessageSerializer implements MessageSerializer<InitCompleteMessage> {
+    public static final InitCompleteMessageSerializer INSTANCE;
+
+    static {
+        INSTANCE = new InitCompleteMessageSerializer();
+    }
+
+    private InitCompleteMessageSerializer() {
+    }
+
+    @Override
+    public boolean writeMessage(InitCompleteMessage msg, MessageWriter writer) throws
+            MessageMappingException {
+        InitCompleteMessageImpl message = (InitCompleteMessageImpl) msg;
+
+        if (!writer.isHeaderWritten()) {
+            if (!writer.writeHeader(message.groupType(), message.messageType(), (byte) 0)) {
+                return false;
+            }
+            writer.onHeaderWritten();
+        }
+
+        return true;
+    }
+}

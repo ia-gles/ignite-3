@@ -1,0 +1,1449 @@
+[
+  {
+    "name" : "java.lang.Integer",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "java.net.URL",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "java.util.Collections$UnmodifiableRandomAccessList",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.VersionProvider",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.BaseCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "spec" },
+      { "name" : "usageHelpRequested" },
+      { "name" : "verbose" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.ExitCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.FormatMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "format" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.FormatMixin$Format",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.ProfileMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.SpacedParameterMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "args" },
+      { "name" : "configFile" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.TopLevelCliCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "versionRequested" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.TopLevelCliReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.UnitListOptionsMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "statuses" },
+      { "name" : "unitVersion" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.UnitListOptionsMixin$UnitVersion",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "unitId" },
+      { "name" : "version" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigGetCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "key" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigGetReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "key" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigRemoveCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "key" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigRemoveReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "key" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigSetCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "parameters" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigSetReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "parameters" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigShowCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliConfigShowReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.CliReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.profile.CliConfigProfileActivateCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.profile.CliConfigProfileCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.profile.CliConfigProfileCreateCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "activate" },
+      { "name" : "copyFrom" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.profile.CliConfigProfileListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cliconfig.profile.CliConfigProfileShowCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.ClusterCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.ClusterReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.ClusterUrlMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.ClusterUrlProfileMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigShowCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "format" },
+      { "name" : "selector" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigShowReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "format" },
+      { "name" : "selector" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigUpdateCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "configFromArgsAndFile" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.config.ClusterConfigUpdateReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "configFromArgsAndFile" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.init.ClusterInitCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterInitOptions" },
+      { "name" : "clusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.init.ClusterInitOptions",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterConfigOptions" },
+      { "name" : "clusterName" },
+      { "name" : "cmgNodes" },
+      { "name" : "metaStorageNodes" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.init.ClusterInitOptions$ClusterConfigOptions",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "config" },
+      { "name" : "files" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.init.ClusterInitReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterInitOptions" },
+      { "name" : "clusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceDisableCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "metricSource" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceDisableReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "metricSource" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceEnableCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "metricSource" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceEnableReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "metricSource" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceListReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.metric.ClusterMetricSourceReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.status.ClusterStatusCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.status.ClusterStatusReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.LogicalTopologyCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.LogicalTopologyReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.PhysicalTopologyCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.PhysicalTopologyReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.TopologyCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.topology.TopologyReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitDeployCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitDeployReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "listOptions" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitListReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "listOptions" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitUndeployCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "id" },
+      { "name" : "version" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.ClusterUnitUndeployReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "id" },
+      { "name" : "version" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.cluster.unit.UnitDeployOptionsMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "id" },
+      { "name" : "spec" },
+      { "name" : "version" }
+    ],
+    "methods" : [
+      { "name" : "setNodes", "parameterTypes" : ["java.util.List"] },
+      { "name" : "setPath", "parameterTypes" : ["java.nio.file.Path"] }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.connect.ConnectCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "connectOptions" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.connect.ConnectOptions",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "password" },
+      { "name" : "username" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.connect.ConnectReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "connectOptions" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.connect.DisconnectCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.metric.MetricSourceMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "srcName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.NodeCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.NodeReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.NodeUrlMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.NodeUrlMixin$Options",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeName" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.NodeUrlProfileMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" },
+      { "name" : "profileName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigShowCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "format" },
+      { "name" : "nodeUrl" },
+      { "name" : "selector" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigShowReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "format" },
+      { "name" : "nodeUrl" },
+      { "name" : "selector" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigUpdateCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "configFromArgsAndFile" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.config.NodeConfigUpdateReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "configFromArgsAndFile" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSetListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSetListReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceDisableCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "metricSource" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceDisableReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "metricSource" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceEnableCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "metricSource" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceEnableReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "metricSource" },
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceListReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.metric.NodeMetricSourceReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.status.NodeStatusCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.status.NodeStatusReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.unit.NodeUnitCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.unit.NodeUnitListCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "listOptions" },
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.unit.NodeUnitListReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "listOptions" },
+      { "name" : "nodeUrl" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.unit.NodeUnitReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.version.NodeVersionCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.node.version.NodeVersionReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.RecoveryCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.RecoveryReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.RecoveryClusterCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.RecoveryClusterReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.migrate.MigrateToClusterCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.migrate.MigrateToClusterMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "newClusterUrl" },
+      { "name" : "oldClusterUrl" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.reset.ResetClusterCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.reset.ResetClusterMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.reset.ResetClusterMixin$Options",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "cmgNodeNames" },
+      { "name" : "metastorageReplicationFactor" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.cluster.reset.ResetClusterReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.PartitionsCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.PartitionsReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.reset.ResetPartitionsCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.reset.ResetPartitionsMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "partitionIds" },
+      { "name" : "tableName" },
+      { "name" : "zoneName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.reset.ResetPartitionsReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.restart.RestartPartitionsCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.restart.RestartPartitionsMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "nodeNames" },
+      { "name" : "partitionIds" },
+      { "name" : "tableName" },
+      { "name" : "withCleanup" },
+      { "name" : "zoneName" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.restart.RestartPartitionsReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.states.PartitionStatesCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.states.PartitionStatesMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "partitionIds" },
+      { "name" : "plain" },
+      { "name" : "statesArgs" },
+      { "name" : "zoneNames" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.states.PartitionStatesMixin$PartitionStatesArgGroup",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "global" },
+      { "name" : "localGroup" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.states.PartitionStatesMixin$PartitionStatesArgGroup$LocalGroup",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "local" },
+      { "name" : "nodeNames" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.recovery.partitions.states.PartitionStatesReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "options" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "args" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlExecCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "execOptions" },
+      { "name" : "jdbc" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlExecCommand$ExecOptions",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "command" },
+      { "name" : "file" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlExecReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "execOptions" },
+      { "name" : "jdbc" },
+      { "name" : "plain" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlExecReplCommand$ExecOptions",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "command" },
+      { "name" : "file" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "args" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.SqlReplTopLevelCliCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.help.SqlHelpCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "parameters" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.planner.InvalidateCacheCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "tables" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.planner.InvalidateCacheReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "clusterUrl" },
+      { "name" : "tables" }
+    ]
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.planner.SqlPlannerCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.sql.planner.SqlPlannerReplCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.commands.version.VersionCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.internal.cli.core.converters.RestEndpointUrlConverter",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.rest.client.model.DeploymentStatus",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "org.apache.ignite.rest.client.model.DeploymentStatus[]",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  },
+  {
+    "name" : "picocli.CommandLine$AutoHelpMixin",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "helpRequested" },
+      { "name" : "versionRequested" }
+    ]
+  },
+  {
+    "name" : "picocli.CommandLine$HelpCommand",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true,
+    "fields" : [
+      { "name" : "commands" },
+      { "name" : "helpRequested" }
+    ]
+  },
+  {
+    "name" : "picocli.shell.jline3.PicocliCommands$ClearScreen",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true,
+    "allDeclaredMethods" : true,
+    "allPublicMethods" : true
+  }
+]

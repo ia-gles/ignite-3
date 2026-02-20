@@ -1,0 +1,17 @@
+org.apache.ignite.internal.metastorage.command MetastorageCommandsMessageGroup 
+org.apache.ignite.internal.metastorage.command EvictIdempotentCommandsCacheCommand 
+org.apache.ignite.internal.metastorage.command GetPrefixCommand 
+org.apache.ignite.internal.metastorage.command InvokeCommand 
+org.apache.ignite.internal.metastorage.command GetRangeCommand 
+org.apache.ignite.internal.metastorage.command GetCommand 
+org.apache.ignite.internal.metastorage.command GetChecksumCommand 
+org.apache.ignite.internal.metastorage.command GetAllCommand 
+org.apache.ignite.internal.metastorage.command RemoveByPrefixCommand 
+org.apache.ignite.internal.metastorage.command SyncTimeCommand 
+org.apache.ignite.internal.metastorage.command RemoveCommand 
+org.apache.ignite.internal.metastorage.command GetCurrentRevisionsCommand 
+org.apache.ignite.internal.metastorage.command PutCommand 
+org.apache.ignite.internal.metastorage.command CompactionCommand 
+org.apache.ignite.internal.metastorage.command PutAllCommand 
+org.apache.ignite.internal.metastorage.command MultiInvokeCommand 
+org.apache.ignite.internal.metastorage.command RemoveAllCommand 

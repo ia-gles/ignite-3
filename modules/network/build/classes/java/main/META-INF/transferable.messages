@@ -1,0 +1,14 @@
+org.apache.ignite.internal.network NetworkMessageTypes 
+org.apache.ignite.internal.network.recovery.message HandshakeRejectedMessage 
+org.apache.ignite.internal.network.recovery.message ProbeMessage 
+org.apache.ignite.internal.network.recovery.message AcknowledgementMessage 
+org.apache.ignite.internal.network.message ClassDescriptorListMessage 
+org.apache.ignite.internal.network.recovery.message HandshakeStartMessage 
+org.apache.ignite.internal.network.recovery.message HandshakeFinishMessage 
+org.apache.ignite.internal.network.message InvokeRequest 
+org.apache.ignite.internal.network.message InvokeResponse 
+org.apache.ignite.internal.network.message ClassDescriptorMessage 
+org.apache.ignite.internal.network.message ScaleCubeMessage 
+org.apache.ignite.internal.network.recovery.message HandshakeStartResponseMessage 
+org.apache.ignite.internal.network.message ClusterNodeMessage 
+org.apache.ignite.internal.network.message FieldDescriptorMessage 
